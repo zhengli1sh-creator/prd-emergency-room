@@ -1,0 +1,23 @@
+# 运行时数据（用户评审任务、API Key、自定义配置等）
+data/
+
+# RAG 文档和索引
+rag_files/
+rag_index/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

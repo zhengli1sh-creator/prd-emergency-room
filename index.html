@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRD虚拟评审团 - 让你评审时有底气</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo" id="btn-home">
+                <span class="logo-icon">👥</span>
+                <h1>PRD虚拟评审团</h1>
+                <span class="logo-sub">让你评审时有底气</span>
+            </div>
+            <div class="header-actions">
+                <button id="btn-manage-roles" class="btn btn-ghost" title="角色管理"><span>🎭</span> 角色</button>
+                <button id="btn-manage-meetings" class="btn btn-ghost" title="评审会管理"><span>📋</span> 评审会</button>
+                <button id="btn-settings" class="btn btn-ghost" title="设置"><span>⚙️</span> 设置</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main" id="app-main">
+        <!-- ===== 页面1：首页 - 任务列表 ===== -->
+        <section id="page-home" class="page">
+            <div class="welcome-card">
+                <div class="welcome-icon">👥</div>
+                <h2>欢迎来到PRD虚拟评审团！</h2>
+                <p>别担心，每个产品经理去评审都会紧张。</p>
+                <p>先让AI虚拟评审团帮你检查PRD，提前发现问题，评审时就不怕了。</p>
+            </div>
+            <div class="section-card">
+                <div class="section-header">
+                    <h2>📁 评审任务</h2>
+                    <button id="btn-new-task" class="btn btn-primary btn-sm">+ 新建评审</button>
+                </div>
+                <div id="task-list" class="list-container"></div>
+            </div>
+        </section>
+
+        <!-- ===== 页面2：新建评审任务 ===== -->
+        <section id="page-new-task" class="page" style="display:none;">
+            <div class="page-nav">
+                <button class="btn btn-ghost btn-sm" id="btn-back-home">← 返回首页</button>
+            </div>
+            <div class="section-card">
+                <h2>📝 新建评审任务</h2>
+                <div class="form-group">
+                    <label class="form-label">任务名称</label>
+                    <input type="text" id="input-task-name" class="form-input" placeholder="例如：V2.0用户中心改版PRD评审">
+                </div>
+                <div class="form-actions">
+                    <button id="btn-create-task" class="btn btn-primary btn-lg">创建评审任务 →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 页面3：任务详情 ===== -->
+        <section id="page-task" class="page" style="display:none;">
+            <div class="page-nav">
+                <button class="btn btn-ghost btn-sm" id="btn-back-home2">← 返回首页</button>
+                <span id="task-title" class="page-nav-title"></span>
+            </div>
+            <div class="task-layout">
+                <div class="task-sidebar">
+                    <div class="sidebar-section">
+                        <div class="sidebar-header">
+                            <h3>📋 评审会</h3>
+                            <button id="btn-new-meeting" class="btn btn-primary btn-sm">+ 新建</button>
+                        </div>
+                        <div id="meeting-list" class="list-container"></div>
+                    </div>
+                    <div class="sidebar-section">
+                        <h3>📜 评审轮次</h3>
+                        <div id="round-timeline" class="list-container"></div>
+                    </div>
+                </div>
+                <div class="task-main">
+                    <div id="task-content" class="task-content">
+                        <div class="empty-state">
+                            <div class="empty-icon">📋</div>
+                            <p>选择一个评审会开始评审</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 页面4：新建评审会 ===== -->
+        <section id="page-new-meeting" class="page" style="display:none;">
+            <div class="page-nav">
+                <button class="btn btn-ghost btn-sm" id="btn-back-task">← 返回任务</button>
+            </div>
+            <div class="section-card">
+                <h2>🎭 新建评审会</h2>
+                <div class="form-group">
+                    <label class="form-label">评审会类型</label>
+                    <div class="meeting-type-cards" id="meeting-type-cards">
+                        <!-- 由JS动态渲染：系统预设 + 用户自定义评审会 -->
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">评审会名称</label>
+                    <input type="text" id="input-meeting-name" class="form-input" placeholder="可自定义名称，留空使用默认名称">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">参与评审角色</label>
+                    <p class="form-hint">勾选本次评审会参与的角色，每个角色将独立评审你的PRD</p>
+                    <div id="role-checkboxes" class="role-checkboxes"></div>
+                </div>
+                <div class="form-actions">
+                    <button id="btn-create-meeting" class="btn btn-primary btn-lg">开始评审 →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 页面5：评审进行中 ===== -->
+        <section id="page-review" class="page" style="display:none;">
+            <div class="page-nav">
+                <button class="btn btn-ghost btn-sm" id="btn-cancel-review">✕ 取消评审</button>
+                <span id="review-title" class="page-nav-title"></span>
+            </div>
+            <!-- 角色动画指示器 -->
+            <div class="review-role-indicator" id="review-role-indicator">
+                <div class="role-indicator-avatar" id="role-indicator-avatar">🎭</div>
+                <div class="role-indicator-info">
+                    <div class="role-indicator-name" id="role-indicator-name">准备中</div>
+                    <div class="role-indicator-status" id="role-indicator-status">即将开始评审...</div>
+                </div>
+                <div class="role-indicator-progress" id="role-indicator-progress">
+                    <div class="role-indicator-progress-bar" id="role-indicator-progress-bar" style="width:0%"></div>
+                </div>
+            </div>
+            <!-- 角色评审结果（标签页） -->
+            <div id="review-live" class="review-live">
+                <div id="review-role-tabs" class="result-tabs" style="display:none;"></div>
+                <div id="live-roles-content" class="live-content"></div>
+            </div>
+        </section>
+
+        <!-- ===== 页面6：评审结果 ===== -->
+        <section id="page-result" class="page" style="display:none;">
+            <div class="page-nav">
+                <button class="btn btn-ghost btn-sm" id="btn-back-to-task">← 返回任务</button>
+                <span id="result-title" class="page-nav-title"></span>
+            </div>
+
+            <!-- 统计摘要 -->
+            <div id="feedback-summary" class="feedback-summary" style="display:none;">
+                <div class="feedback-stat"><span class="stat-label">总意见数</span><span id="stat-total" class="stat-value">0</span></div>
+                <div class="feedback-stat"><span class="stat-label">已接受</span><span id="stat-accepted" class="stat-value" style="color:#065F46">0</span></div>
+                <div class="feedback-stat"><span class="stat-label">需澄清</span><span id="stat-clarify" class="stat-value" style="color:#D97706">0</span></div>
+                <div class="feedback-stat"><span class="stat-label">不接受</span><span id="stat-rejected" class="stat-value" style="color:#DC2626">0</span></div>
+                <div class="feedback-stat"><span class="stat-label">未处理</span><span id="stat-pending" class="stat-value" style="color:#6B7280">0</span></div>
+            </div>
+
+            <!-- 意见列表 -->
+            <div id="feedback-list" class="feedback-list"></div>
+
+            <!-- 操作按钮 -->
+            <div class="result-actions" id="feedback-actions" style="display:none;">
+                <button id="btn-export-template" class="btn btn-secondary">📋 导出修改说明模板</button>
+                <button id="btn-confirm-feedback" class="btn btn-primary">✅ 确认完成，生成反馈报告</button>
+            </div>
+        </section>
+      </main>
+
+    <!-- ===== 页面7：角色管理 ===== -->
+    <section id="page-manage-roles" class="page" style="display:none;">
+        <div class="page-nav">
+            <button class="btn btn-ghost btn-sm" id="btn-back-from-roles">← 返回首页</button>
+            <span class="page-nav-title">🎭 角色Prompt管理</span>
+        </div>
+        <div class="section-card">
+            <div class="section-header">
+                <h2>评审角色列表</h2>
+            </div>
+            <p class="form-hint" style="margin-bottom:var(--space-md)">每个角色代表一个评审参与者，拥有独立的评审视角和关注点。点击角色名称可编辑其Prompt。</p>
+            <div id="role-list-manage" class="manage-list"></div>
+        </div>
+        <!-- 自定义角色区域（与配置评审会样式一致） -->
+        <div class="section-card" id="custom-role-section" style="border: 2px dashed var(--color-primary); background: linear-gradient(135deg, #FAFBFF 0%, #F0F7FF 100%);">
+            <div class="section-header">
+                <h2 style="color:var(--color-primary)">✨ 自定义角色</h2>
+                <button id="btn-add-role" class="btn btn-primary btn-sm">+ 新增角色</button>
+            </div>
+            <p class="form-hint" style="margin-bottom:var(--space-md)">创建自定义评审角色，适用于安全工程师、数据分析师等特殊角色。创建后可像系统预设角色一样使用。</p>
+
+            <!-- 已创建的自定义角色列表 -->
+            <div id="custom-role-list" class="manage-list" style="margin-bottom:var(--space-lg)"></div>
+
+            <!-- 新增角色表单 -->
+            <div id="role-add-section" style="display:none;">
+                <div class="form-divider"><span>新增自定义角色</span></div>
+                <div class="form-group">
+                    <label class="form-label">角色名称 <span style="color:var(--color-danger)">*</span></label>
+                    <input type="text" id="new-role-name" class="form-input" placeholder="例如：数据分析师、安全工程师">
+                    <p class="form-hint">输入角色名称后，点击"生成模板框架"自动填充Prompt结构</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">角色Prompt <span style="color:var(--color-danger)">*</span></label>
+                    <div style="display:flex; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+                        <button id="btn-generate-role-template" class="btn btn-sm btn-secondary">🔄 生成模板框架</button>
+                    </div>
+                    <textarea id="new-role-prompt" class="prompt-textarea" rows="16" placeholder="请先输入角色名称，然后点击"生成模板框架"自动填充Prompt结构，再根据实际需求修改内容..."></textarea>
+                    <p class="form-hint">模板中的 {关注点} 等占位符需要替换为实际内容，【整体评价】行请保留</p>
+                </div>
+                <div class="form-actions">
+                    <button id="btn-confirm-add-role" class="btn btn-primary">确认新增</button>
+                    <button id="btn-cancel-add-role" class="btn btn-ghost">取消</button>
+                </div>
+            </div>
+        </div>
+        <!-- 角色编辑区 -->
+        <div id="role-edit-section" class="section-card" style="display:none;">
+            <div class="section-header">
+                <h2 id="role-edit-title">编辑角色Prompt</h2>
+                <div>
+                    <button id="btn-reset-role-prompt" class="btn btn-ghost btn-sm">↩ 恢复默认</button>
+                    <button id="btn-delete-role" class="btn btn-danger btn-sm">🗑 删除角色</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">角色名称</label>
+                <input type="text" id="edit-role-name" class="form-input" placeholder="角色名称">
+            </div>
+            <div class="form-group">
+                <label class="form-label">角色Prompt</label>
+                <p class="form-hint">定义该角色的评审视角、关注点和输出格式。AI将基于此Prompt以该角色的身份评审PRD。</p>
+                <textarea id="edit-role-prompt" class="prompt-textarea" rows="16" placeholder="输入角色Prompt..."></textarea>
+            </div>
+            <div class="form-actions">
+                <button id="btn-save-role-prompt" class="btn btn-primary">保存Prompt</button>
+                <button id="btn-cancel-role-edit" class="btn btn-ghost">取消</button>
+            </div>
+
+            <!-- RAG 参考文档管理 -->
+            <div class="form-divider"><span>📚 RAG 参考文档</span></div>
+            <p class="form-hint" style="margin-bottom:var(--space-md)">为该角色上传参考文档（如技术规范、设计标准、合规要求等），评审时将自动检索相关内容作为参考。支持 .txt / .md / .docx / .pdf 格式，每角色最多 5 个文件，单个最大 5MB。</p>
+
+            <div id="rag-file-list" class="manage-list" style="margin-bottom:var(--space-md)"></div>
+
+            <div style="display:flex; gap:var(--space-sm); align-items:center; flex-wrap:wrap;">
+                <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                    📎 上传文档
+                    <input type="file" id="rag-file-input" accept=".txt,.md,.docx,.pdf" style="display:none;">
+                </label>
+                <button id="btn-rag-sync" class="btn btn-sm btn-primary">🔄 同步索引</button>
+                <span id="rag-status-text" class="form-hint" style="margin:0;"></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 页面8：评审会类型管理 ===== -->
+    <section id="page-manage-meetings" class="page" style="display:none;">
+        <div class="page-nav">
+            <button class="btn btn-ghost btn-sm" id="btn-back-from-meetings">← 返回首页</button>
+            <span class="page-nav-title">📋 评审会类型管理</span>
+        </div>
+        <div id="meeting-manage-list"></div>
+
+        <!-- 配置评审会区域 -->
+        <div class="section-card" id="custom-meeting-section">
+            <div class="section-header">
+                <h2>✨ 配置评审会</h2>
+                <button id="btn-toggle-create-meeting" class="btn btn-primary btn-sm">+ 新建评审会</button>
+            </div>
+            <p class="form-hint" style="margin-bottom:var(--space-md)">创建自定义评审会类型，适用于安全评审、合规评审等特殊场景。创建后可像系统预设评审会一样使用。</p>
+
+            <!-- 已创建的自定义评审会列表 -->
+            <div id="custom-meeting-list" class="manage-list" style="margin-bottom:var(--space-lg)"></div>
+
+            <!-- 创建/编辑评审会表单 -->
+            <div id="create-meeting-form" style="display:none;">
+                <div class="form-divider"><span id="create-meeting-form-title">新建评审会</span></div>
+                <div class="form-group">
+                    <label class="form-label">评审会名称 <span style="color:var(--color-danger)">*</span></label>
+                    <input type="text" id="input-custom-meeting-name" class="form-input" placeholder="例如：PRD安全评审、PRD合规评审">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">评审目标 <span style="color:var(--color-danger)">*</span></label>
+                    <p class="form-hint">描述本次评审会的核心目标（1-3条，每行一条）</p>
+                    <textarea id="input-custom-meeting-goals" class="prompt-textarea" rows="4" placeholder="例如：&#10;1. 评审PRD中的安全风险&#10;2. 确认数据安全合规要求&#10;3. 评估隐私保护措施"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">参与评审角色 <span style="color:var(--color-danger)">*</span></label>
+                    <p class="form-hint">勾选本次评审会参与的角色</p>
+                    <div id="custom-meeting-role-checkboxes" class="role-checkboxes"></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">评审会Prompt <span style="color:var(--color-danger)">*</span></label>
+                    <p class="form-hint">定义评审会的上下文、目标和重点。将根据上方信息自动生成模板，你也可以手动修改。</p>
+                    <textarea id="input-custom-meeting-prompt" class="prompt-textarea" rows="10" placeholder="评审会Prompt将根据名称和目标自动生成..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button id="btn-generate-meeting-prompt" class="btn btn-secondary">🔄 重新生成模板</button>
+                    <button id="btn-save-custom-meeting" class="btn btn-primary">保存评审会</button>
+                    <button id="btn-cancel-create-meeting" class="btn btn-ghost">取消</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 上传PRD弹窗（多轮评审时使用） -->
+    <div id="upload-prd-modal" class="modal" style="display:none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content" style="max-width:500px;">
+            <div class="modal-header">
+                <h3>📄 上传评审材料</h3>
+                <button class="modal-close" onclick="document.getElementById('upload-prd-modal').style.display='none'">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-divider"><span>1. 修改后的PRD文档（必填）</span></div>
+                <p class="form-hint" style="margin-bottom:var(--space-sm)">上传新一版PRD文档（支持 .docx / .md / .txt），或直接粘贴PRD文本。</p>
+                <div class="form-group">
+                    <label class="btn btn-secondary btn-sm" style="cursor:pointer; display:inline-flex;">
+                        📎 选择PRD文件
+                        <input type="file" id="round-prd-file" accept=".docx,.md,.txt,.markdown" style="display:none;">
+                    </label>
+                    <span id="round-prd-filename" class="form-hint"></span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">或粘贴PRD文本</label>
+                    <textarea id="round-prd-text" class="prompt-textarea" rows="6" placeholder="将PRD内容粘贴到这里..."></textarea>
+                </div>
+
+                <div class="form-divider"><span>2. 修改说明文档（可选）</span></div>
+                <p class="form-hint" style="margin-bottom:var(--space-sm)">上传之前导出的修改说明文档（系统将自动解析处理结果）。</p>
+                <div class="form-group">
+                    <label class="btn btn-secondary btn-sm" style="cursor:pointer; display:inline-flex;">
+                        📎 选择修改说明文档
+                        <input type="file" id="round-modify-file" accept=".md,.txt,.csv" style="display:none;">
+                    </label>
+                    <span id="round-modify-filename" class="form-hint"></span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-start-round-review" class="btn btn-primary">下一步</button>
+                <button class="btn btn-ghost" onclick="document.getElementById('upload-prd-modal').style.display='none'">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 轮次评审明细弹窗 -->
+    <div id="round-detail-modal" class="modal" style="display:none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content" style="max-width:1100px; width:95vw; max-height:92vh; overflow-y:auto;">
+            <div class="modal-header">
+                <h3 id="round-detail-title">📋 评审明细</h3>
+                <button class="modal-close" onclick="document.getElementById('round-detail-modal').style.display='none'">✕</button>
+            </div>
+            <div id="round-detail-tabs" class="result-tabs" style="display:none;"></div>
+            <div class="modal-body" id="round-detail-body"></div>
+            <div class="modal-footer">
+                <button id="btn-open-feedback-page" class="btn btn-primary">📝 评估评审意见</button>
+                <button id="btn-export-template-from-detail" class="btn btn-secondary">📋 导出修改说明模板</button>
+                <button class="btn btn-ghost" onclick="document.getElementById('round-detail-modal').style.display='none'">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 设置弹窗 -->
+    <div id="settings-modal" class="modal" style="display:none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content" style="max-width:640px;">
+            <div class="modal-header">
+                <h3>⚙️ 设置</h3>
+                <button class="modal-close" id="btn-close-settings">✕</button>
+            </div>
+            <div class="modal-body">
+                <!-- Tab 切换 -->
+                <div class="settings-tabs">
+                    <button class="settings-tab active" data-tab="tab-model-select">模型选择</button>
+                    <button class="settings-tab" data-tab="tab-llm-config">大模型配置</button>
+                    <button class="settings-tab" data-tab="tab-storage">存储</button>
+                </div>
+
+                <!-- Tab1: 模型选择（统一展示预设+自定义） -->
+                <div id="tab-model-select" class="settings-tab-content">
+                    <p class="form-hint" style="margin-bottom:var(--space-md)">选择当前评审使用的模型。系统预设模型无需配置，自定义模型需在"大模型配置"中添加。</p>
+                    <div id="all-model-list" class="manage-list" style="margin-bottom:var(--space-md)"></div>
+                    <div class="setting-group">
+                        <label class="setting-label">当前使用的模型</label>
+                        <div id="current-model-display" class="form-hint"></div>
+                    </div>
+                </div>
+
+                <!-- Tab2: 大模型配置（仅管理，无切换） -->
+                <div id="tab-llm-config" class="settings-tab-content" style="display:none;">
+                    <p class="form-hint" style="margin-bottom:var(--space-md)">管理自定义大模型（支持 OpenAI 兼容格式的服务商）。添加后可在"模型选择"中切换使用。</p>
+
+                    <!-- 已配置模型列表 -->
+                    <div id="llm-config-list" class="manage-list" style="margin-bottom:var(--space-md)"></div>
+
+                    <!-- 新增/编辑表单 -->
+                    <div id="llm-config-form" style="display:none;">
+                        <div class="form-divider"><span id="llm-form-title">新增大模型</span></div>
+                        <div class="form-group">
+                            <label class="form-label">服务商模板</label>
+                            <select id="llm-provider-select" class="setting-input">
+                                <option value="">-- 请选择 --</option>
+                                <option value="openai">OpenAI</option>
+                                <option value="aliyun">阿里云百炼</option>
+                                <option value="deepseek">DeepSeek</option>
+                                <option value="zhipu">智谱AI</option>
+                                <option value="kimi">KIMI (月之暗面)</option>
+                                <option value="custom">其他（自定义）</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">显示名称 <span style="color:var(--color-danger)">*</span></label>
+                            <input type="text" id="llm-display-name" class="form-input" placeholder="如：我的GPT-4">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">API Base URL <span style="color:var(--color-danger)">*</span></label>
+                            <input type="text" id="llm-api-base" class="form-input" placeholder="如：https://api.openai.com/v1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">API Key <span style="color:var(--color-danger)">*</span></label>
+                            <input type="password" id="llm-api-key" class="form-input" placeholder="sk-...">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">模型ID <span style="color:var(--color-danger)">*</span></label>
+                            <input type="text" id="llm-model-id" class="form-input" placeholder="如：gpt-4o">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">高级设置（可选）</label>
+                            <div style="display:flex; gap:var(--space-md);">
+                                <div style="flex:1;">
+                                    <label class="form-hint">最大Token</label>
+                                    <input type="number" id="llm-max-tokens" class="form-input" placeholder="4096" value="4096">
+                                </div>
+                                <div style="flex:1;">
+                                    <label class="form-hint">温度</label>
+                                    <input type="number" id="llm-temperature" class="form-input" placeholder="0.7" step="0.1" min="0" max="2" value="0.7">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button id="btn-test-llm" class="btn btn-secondary btn-sm">🔌 测试连接</button>
+                            <span id="llm-test-result" class="form-hint" style="margin:0;"></span>
+                            <button id="btn-save-llm" class="btn btn-primary btn-sm" disabled>保存</button>
+                            <button id="btn-cancel-llm" class="btn btn-ghost btn-sm">取消</button>
+                        </div>
+                    </div>
+
+                    <button id="btn-add-llm" class="btn btn-primary btn-sm" style="margin-top:var(--space-sm)">+ 新增大模型</button>
+                </div>
+
+                <!-- Tab3: 存储 -->
+                <div id="tab-storage" class="settings-tab-content" style="display:none;">
+                    <div class="setting-group">
+                        <label class="setting-label">数据存储位置</label>
+                        <p class="form-hint">所有数据保存在服务器本地的 <code>data/</code> 目录下（JSON 文件格式），不占用浏览器存储空间，无大小限制。</p>
+                    </div>
+                    <div class="setting-group">
+                        <label class="setting-label">存储明细</label>
+                        <div id="storage-info" class="storage-info"></div>
+                    </div>
+                    <div class="setting-group">
+                        <label class="setting-label">危险操作</label>
+                        <p class="form-hint">清空后所有评审任务、自定义角色/评审会、大模型配置等数据将被永久删除且不可恢复。</p>
+                        <button id="btn-clear-data" class="btn btn-danger btn-sm">清空所有数据</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="js/store.js"></script>
+    <script src="js/prompts.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/renderer.js"></script>
+    <script src="js/export.js"></script>
+    <script src="js/guide.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
